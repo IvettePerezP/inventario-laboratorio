@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventario de laboratorio</title>
+<meta name="description" content="Qué material hay en el laboratorio, qué está prestado y cómo pedirlo.">
+<meta name="theme-color" content="#1b4a8a">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/titulo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<p id="cinta" hidden>Demo con datos inventados. Lo que cambies solo se guarda en este navegador.</p>
+<header class="cabeza">
+  <h1 id="laboratorio">Inventario de laboratorio</h1>
+  <nav aria-label="Secciones"><a href="#" data-ir="material">Material</a><a href="#panel" data-ir="panel">Encargado</a></nav>
+</header>
+<p id="cargando" role="status">Cargando el inventario…</p>
+
+<main id="material" hidden>
+  <div class="barra">
+    <label class="busca">Busca un material<input id="buscar" type="search" autocomplete="off"></label>
+    <button type="button" id="pedir" class="fuerte">Pedir material</button>
+    <button type="button" id="agregar" class="fuerte" hidden>Agregar material</button>
+  </div>
+  <p class="clave"><i class="hueco"></i>En su lugar<i class="hueco falta"></i>Prestado</p>
+  <p id="hecho" role="status"></p>
+  <div id="cajones"></div>
+</main>
+
+<main id="entrada" hidden>
+  <form id="entrar" class="hoja"><h2>Entrar como encargado</h2><label>Contraseña<input name="clave" type="password" autocomplete="current-password" required></label><p class="error" role="alert"></p><button class="fuerte">Entrar</button></form>
+</main>
+
+<main id="panel" hidden>
+  <section aria-labelledby="t-prestamos">
+    <div class="titulo"><h2 id="t-prestamos">Prestado ahora</h2><button type="button" id="prestar" class="fuerte">Prestar material</button></div>
+    <p id="listo" role="status"></p>
+    <ul id="prestamos" class="fichas"></ul>
+  </section>
+  <section aria-labelledby="t-solicitudes">
+    <h2 id="t-solicitudes">Solicitudes de docentes</h2>
+    <ul id="solicitudes" class="fichas"></ul>
+  </section>
+  <section aria-labelledby="t-historial">
+    <div class="titulo"><h2 id="t-historial">Historial</h2><button type="button" id="exportar">Descargar para Excel</button></div>
+    <label class="busca">Busca por material, alumno, docente o grupo<input id="buscar-historial" type="search" autocomplete="off"></label>
+    <div class="tabla" tabindex="0" role="region" aria-labelledby="t-historial"><table><thead><tr><th>Material</th><th>Alumno</th><th>Grupo</th><th>Docente</th><th>Salió</th><th>Regresó</th></tr></thead><tbody id="historial"></tbody></table></div>
+  </section>
+  <button type="button" id="salir">Cerrar sesión</button>
+</main>
+
+<datalist id="nombres"></datalist><datalist id="categorias"></datalist>
+
+<dialog id="d-pedir" aria-labelledby="t-pedir"><form>
+  <h2 id="t-pedir">Pedir material</h2>
+  <label class="ancho">Material<input name="material" list="nombres" maxlength="120" required autocomplete="off"><small>Si no está en la lista, escríbelo y el encargado lo revisa.</small></label>
+  <label>Cantidad<input name="cantidad" type="number" inputmode="numeric" min="1" max="1000" value="1" required></label>
+  <label>Para el día<input name="para" type="date" required></label>
+  <label>Grado<input name="grado" maxlength="10" inputmode="numeric" required></label>
+  <label>Grupo<input name="grupo" maxlength="10" required></label>
+  <label class="ancho">Docente<input name="docente" minlength="3" maxlength="80" autocomplete="name" required></label>
+  <label class="ancho">Nota para el encargado (opcional)<input name="nota" maxlength="300"></label>
+  <label class="ancho solo-real">Contraseña de docentes<input name="clave" type="password" autocomplete="off" required></label>
+  <p class="error ancho" role="alert"></p>
+  <div class="fila ancho"><button type="button" data-cerrar>Cancelar</button><button class="fuerte">Enviar solicitud</button></div>
+</form></dialog>
+
+<dialog id="d-prestar" aria-labelledby="t-prestar"><form>
+  <h2 id="t-prestar">Prestar material</h2>
+  <label class="ancho">Material<select name="material_id" required></select></label>
+  <label>Cantidad<input name="cantidad" type="number" inputmode="numeric" min="1" value="1" required></label>
+  <label>Devuelve antes de<input name="limite" type="datetime-local" required></label>
+  <label class="ancho">Alumno<input name="alumno" minlength="3" maxlength="80" autocomplete="off" required></label>
+  <label>Grado<input name="grado" maxlength="10" inputmode="numeric" required></label>
+  <label>Grupo<input name="grupo" maxlength="10" required></label>
+  <label class="ancho">Docente responsable<input name="docente" minlength="3" maxlength="80" autocomplete="off" required></label>
+  <p class="error ancho" role="alert"></p>
+  <div class="fila ancho"><button type="button" data-cerrar>Cancelar</button><button class="fuerte">Prestar</button></div>
+</form></dialog>
+
+<dialog id="d-devolver" aria-labelledby="t-devolver"><form>
+  <h2 id="t-devolver">Registrar devolución</h2>
+  <p class="ancho" id="que-devuelve"></p>
+  <label>Piezas que regresan<input name="cantidad" type="number" inputmode="numeric" min="1" required></label>
+  <label>De esas, dañadas<input name="danados" type="number" inputmode="numeric" min="0" value="0" required></label>
+  <p class="ancho nota">Las piezas dañadas se descuentan del inventario.</p>
+  <p class="error ancho" role="alert"></p>
+  <div class="fila ancho"><button type="button" data-cerrar>Cancelar</button><button class="fuerte">Registrar devolución</button></div>
+</form></dialog>
+
+<dialog id="d-material" aria-labelledby="t-material"><form>
+  <h2 id="t-material">Agregar material</h2>
+  <label class="ancho">Nombre<input name="nombre" minlength="2" maxlength="80" autocomplete="off" required></label>
+  <label>Categoría<input name="categoria" list="categorias" minlength="2" maxlength="40" autocomplete="off" required></label>
+  <label>Cantidad total<input name="total" type="number" inputmode="numeric" min="0" max="10000" required></label>
+  <label class="ancho">Dónde se guarda<input name="ubicacion" maxlength="60" placeholder="Gabinete 2, cajón 3"></label>
+  <p class="error ancho" role="alert"></p>
+  <div class="fila ancho"><button type="button" id="quitar" hidden>Quitar del inventario</button><button type="button" data-cerrar>Cancelar</button><button class="fuerte">Guardar</button></div>
+</form></dialog>
+<script type="module" src="lab.js"></script>
+</body>
+</html>
